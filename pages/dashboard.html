@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - REST API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* Header/Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-card-title {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card-icon {
+            font-size: 24px;
+        }
+
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-card-subtitle {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* API Keys Section */
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f7fa;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e8ecf1;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* API Key Item */
+        .api-key-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .api-key-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: border-color 0.3s;
+        }
+
+        .api-key-item:hover {
+            border-color: #667eea;
+        }
+
+        .api-key-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .api-key-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .api-key-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .api-key-value {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            word-break: break-all;
+        }
+
+        .api-key-info {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .api-key-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.active {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 10px;
+            }
+
+            .nav-link {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+
+            .user-info {
+                padding: 6px 12px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .api-key-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .api-key-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                REST API
+            </div>
+            <div class="nav-menu">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/endpoints" class="nav-link">Docs</a>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">
+                        <img src="" alt="" id="avatarImg" style="display: none;">
+                        <span id="avatarInitial">U</span>
+                    </div>
+                    <span id="userName">Loading...</span>
+                </div>
+                <a href="/logout" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Alert -->
+        <div class="alert alert-success" id="alertSuccess"></div>
+        <div class="alert alert-error" id="alertError"></div>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1>Welcome back, <span id="welcomeName">User</span>! 👋</h1>
+            <p>Manage your API keys and monitor your usage</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">API Keys</span>
+                    <span class="stat-card-icon">🔑</span>
+                </div>
+                <div class="stat-card-value" id="statApiKeys">0</div>
+                <div class="stat-card-subtitle">Active keys</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Total Requests</span>
+                    <span class="stat-card-icon">📊</span>
+                </div>
+                <div class="stat-card-value" id="statRequests">0</div>
+                <div class="stat-card-subtitle">All time</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <span class="stat-card-title">Last Request</span>
+                    <span class="stat-card-icon">⏱️</span>
+                </div>
+                <div class="stat-card-value" style="font-size: 18px;" id="statLastRequest">Never</div>
+                <div class="stat-card-subtitle">Most recent activity</div>
+            </div>
+        </div>
+
+        <!-- API Keys Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Your API Keys</h2>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    ➕ Generate New Key
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loadingKeys">
+                <div class="spinner"></div>
+                <p>Loading your API keys...</p>
+            </div>
+
+            <!-- API Keys List -->
+            <div class="api-key-list" id="apiKeyList" style="display: none;">
+                <!-- API keys will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-state-icon">🔐</div>
+                <h3>No API Keys Yet</h3>
+                <p>Generate your first API key to start using the REST API</p>
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    Generate API Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create API Key Modal -->
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Generate New API Key</h3>
+                <button class="modal-close" onclick="closeCreateModal()">&times;</button>
+            </div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label class="form-label">Key Name</label>
+                    <input 
+                        type="text" 
+                        class="form-input" 
+                        id="keyName" 
+                        placeholder="e.g., Production Key"
+                        required
+                    >
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Generate Key
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View API Key Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">API Key Created!</h3>
+                <button class="modal-close" onclick="closeViewModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <p style="color: #666; margin-bottom: 15px;">
+                Copy this key now! You won't be able to see it again.
+                </p>
+                <div class="api-key-value">
+                    <code id="newApiKey"></code>
+                    <button class="btn btn-small btn-secondary" onclick="copyNewKey()">
+                       Copy
+                    </button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeViewModal()">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let apiKeys = [];
+
+        // Load user data on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadUserData();
+            await loadApiKeys();
+        });
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user');
+                const data = await response.json();
+
+                if (data.status) {
+                    currentUser = data.user;
+                    
+                    // Update UI with user data
+                    document.getElementById('userName').textContent = data.user.name;
+                    document.getElementById('welcomeName').textContent = data.user.name.split(' ')[0];
+                    
+                    // Set avatar
+                    if (data.user.avatar) {
+                        document.getElementById('avatarImg').src = data.user.avatar;
+                        document.getElementById('avatarImg').style.display = 'block';
+                        document.getElementById('avatarInitial').style.display = 'none';
+                    } else {
+                        document.getElementById('avatarInitial').textContent = data.user.name.charAt(0).toUpperCase();
+                    }
+                } else {
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showAlert('Failed to load user data', 'error');
+            }
+        }
+
+        // Load API keys
+        async function loadApiKeys() {
+            try {
+                const response = await fetch('/api/mykeys');
+                const data = await response.json();
+
+                document.getElementById('loadingKeys').style.display = 'none';
+
+                if (data.status && data.keys && data.keys.length > 0) {
+                    apiKeys = data.keys;
+                    document.getElementById('apiKeyList').style.display = 'flex';
+                    document.getElementById('emptyState').style.display = 'none';
+                    
+                    renderApiKeys();
+                    updateStats();
+                } else {
+                    document.getElementById('apiKeyList').style.display = 'none';
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading API keys:', error);
+                document.getElementById('loadingKeys').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            }
+        }
+
+        // Render API keys
+        function renderApiKeys() {
+            const container = document.getElementById('apiKeyList');
+            container.innerHTML = '';
+
+            apiKeys.forEach(key => {
+                const keyElement = document.createElement('div');
+                keyElement.className = 'api-key-item';
+                keyElement.innerHTML = `
+                    <div class="api-key-header">
+                        <div class="api-key-name">${key.name}</div>
+                        <span class="api-key-status ${key.isActive ? 'status-active' : 'status-inactive'}">
+                            ${key.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                    <div class="api-key-value">
+                        <code>${key.key}</code>
+                        <button class="btn btn-small btn-secondary" onclick="copyKey('${key.fullKey}')">
+                            📋 Copy
+                        </button>
+                    </div>
+                    <div class="api-key-info">
+                        <span>Created: ${formatDate(key.createdAt)}</span>
+                        <span>Used: ${key.usageCount} times</span>
+                        ${key.lastUsed ? `<span>Last: ${formatDate(key.lastUsed)}</span>` : ''}
+                    </div>
+                    <div class="api-key-actions">
+                        <button class="btn btn-small btn-secondary" onclick="renameKey('${key.fullKey}')">
+                            ✏️ Rename
+                        </button>
+                        ${key.isActive ? 
+                            `<button class="btn btn-small btn-danger" onclick="revokeKey('${key.fullKey}')">
+                                🚫 Revoke
+                            </button>` :
+                            `<button class="btn btn-small btn-danger" onclick="deleteKey('${key.fullKey}')">
+                                🗑️ Delete
+                            </button>`
+                        }
+                    </div>
+                `;
+                container.appendChild(keyElement);
+            });
+        }
+
+        // Update stats
+        function updateStats() {
+            const activeKeys = apiKeys.filter(k => k.isActive).length;
+            const totalRequests = apiKeys.reduce((sum, k) => sum + (k.usageCount || 0), 0);
+            const lastUsed = apiKeys
+                .filter(k => k.lastUsed)
+                .sort((a, b) => new Date(b.lastUsed) - new Date(a.lastUsed))[0];
+
+            document.getElementById('statApiKeys').textContent = activeKeys;
+            document.getElementById('statRequests').textContent = totalRequests.toLocaleString();
+            document.getElementById('statLastRequest').textContent = 
+                lastUsed ? formatDate(lastUsed.lastUsed) : 'Never';
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        // Modal functions
+        function openCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('createForm').reset();
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+            loadApiKeys(); // Reload keys
+        }
+
+        // Create API key
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const keyName = document.getElementById('keyName').value;
+
+            try {
+                const response = await fetch('/api/generate-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: keyName })
+                });
+
+                const data = await response.json();
+
+                if (data.status) {
+                    closeCreateModal();
+                    document.getElementById('newApiKey').textContent = data.apiKey;
+                    document.getElementById('viewModal').classList.add('active');
+                    showAlert('API key generated successfully!', 'success');
+                } else {
+                    showAlert(data.message || 'Failed to generate API key', 'error');
+                }
+            } catch (error) {
+                console.error('Error generating API key:', error);
+                showAlert('Failed to generate API key', 'error');
+            }
+        });
+
+        // Copy functions
+        function copyKey(key) {
+            navigator.clipboard.writeText(key);
+            showAlert('API key copied to clipboard!', 'success');
+        }
+
+        function copyNewKey() {
+            const key = document.getElementById('newApiKey').textContent;
+            navigator.clipboard.writeText(key);
+            showAlert('API key copied to clipboard!', 'success');
+        }
+
+        // Rename key
+        async function renameKey(key) {
+            const newName = prompt('Enter new name for this API key:');
+            if (!newName) return;
+
+            try {
+                const response = await fetch('/api/rename-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apiKey: key, newName: newName })
+                });
+
+                const data = await response.json();
+
+                if (data.status) {
+                    showAlert('API key renamed successfully!', 'success');
+                    loadApiKeys();
+                } else {
+                    showAlert(data.message || 'Failed to rename API key', 'error');
+                }
+            } catch (error) {
+                console.error('Error renaming API key:', error);
+                showAlert('Failed to rename API key', 'error');
+            }
+        }
+
+        // Revoke key
+        async function revokeKey(key) {
+            if (!confirm('Are you sure you want to revoke this API key? It will stop working immediately.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/revoke-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apiKey: key })
+                });
+
+                const data = await response.json();
+
+                if (data.status) {
+                    showAlert('API key revoked successfully!', 'success');
+                    loadApiKeys();
+                } else {
+                    showAlert(data.message || 'Failed to revoke API key', 'error');
+                }
+            } catch (error) {
+                console.error('Error revoking API key:', error);
+                showAlert('Failed to revoke API key', 'error');
+            }
+        }
+
+        // Delete key
+        async function deleteKey(key) {
+            if (!confirm('Are you sure you want to permanently delete this API key?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/delete-key', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apiKey: key })
+                });
+
+                const data = await response.json();
+
+                if (data.status) {
+                    showAlert('API key deleted successfully!', 'success');
+                    loadApiKeys();
+                } else {
+                    showAlert(data.message || 'Failed to delete API key', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting API key:', error);
+                showAlert('Failed to delete API key', 'error');
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertElement = document.getElementById(type === 'success' ? 'alertSuccess' : 'alertError');
+            alertElement.textContent = message;
+            alertElement.classList.add('active');
+
+            setTimeout(() => {
+                alertElement.classList.remove('active');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

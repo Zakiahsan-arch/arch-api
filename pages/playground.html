@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Playground - REST API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        /* Panel */
+        .panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .panel-body {
+            padding: 25px;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group .form-input {
+            flex: 1;
+        }
+
+        /* Method Badge */
+        .method-select {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .method-btn {
+            padding: 8px 16px;
+            border: 2px solid #e9ecef;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .method-btn:hover {
+            border-color: #667eea;
+        }
+
+        .method-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .method-btn.get { color: #28a745; }
+        .method-btn.post { color: #007bff; }
+        .method-btn.put { color: #ffc107; }
+        .method-btn.delete { color: #dc3545; }
+
+        .method-btn.active.get,
+        .method-btn.active.post,
+        .method-btn.active.put,
+        .method-btn.active.delete {
+            color: white;
+        }
+
+        /* Button */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f7fa;
+            color: #667eea;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: #e8ecf1;
+        }
+
+        /* Params Table */
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .params-table th,
+        .params-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .params-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .params-table input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .params-table button {
+            padding: 6px 12px;
+            border: none;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .params-table button:hover {
+            background: #ff5252;
+        }
+
+        /* Response */
+        .response-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .response-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .response-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .response-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .response-time {
+            margin-left: auto;
+            font-size: 14px;
+        }
+
+        .response-body {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .response-body pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* JSON Syntax Highlighting */
+        .json-key { color: #9cdcfe; }
+        .json-string { color: #ce9178; }
+        .json-number { color: #b5cea8; }
+        .json-boolean { color: #569cd6; }
+        .json-null { color: #569cd6; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Headers Section */
+        .headers-toggle {
+            margin-bottom: 15px;
+        }
+
+        .toggle-btn {
+            background: #f5f7fa;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .toggle-btn:hover {
+            background: #e8ecf1;
+        }
+
+        .headers-content {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .headers-content.active {
+            display: block;
+        }
+
+        /* Quick Examples */
+        .examples {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .examples h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .example-item {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .example-item:hover {
+            background: #e9ecef;
+        }
+
+        .example-method {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .method-select {
+                flex-wrap: wrap;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                🧪 API Playground
+            </div>
+            <div class="nav-menu">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/endpoints" class="nav-link">Docs</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>API Playground 🚀</h1>
+            <p>Test your API endpoints in real-time with an interactive interface</p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Panel - Request -->
+            <div class="panel">
+                <div class="panel-header">📤 Request</div>
+                <div class="panel-body">
+                    <!-- Quick Examples -->
+                    <div class="examples">
+                        <h4>Quick Examples:</h4>
+                        <div class="example-item" onclick="loadExample('/endpoints', 'GET')">
+                            <span class="example-method" style="color: #28a745;">GET</span>
+                            /endpoints - List all endpoints
+                        </div>
+                        <div class="example-item" onclick="loadExample('/set', 'GET')">
+                            <span class="example-method" style="color: #28a745;">GET</span>
+                            /set - Get settings
+                        </div>
+                    </div>
+
+                    <!-- HTTP Method -->
+                    <div class="form-group">
+                        <label class="form-label">HTTP Method</label>
+                        <div class="method-select">
+                            <button class="method-btn get active" onclick="selectMethod('GET')">GET</button>
+                            <button class="method-btn post" onclick="selectMethod('POST')">POST</button>
+                            <button class="method-btn put" onclick="selectMethod('PUT')">PUT</button>
+                            <button class="method-btn delete" onclick="selectMethod('DELETE')">DELETE</button>
+                        </div>
+                    </div>
+
+                    <!-- URL -->
+                    <div class="form-group">
+                        <label class="form-label">Request URL</label>
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                class="form-input" 
+                                id="baseUrl" 
+                                value="http://localhost:4000"
+                                readonly
+                            >
+                            <input 
+                                type="text" 
+                                class="form-input" 
+                                id="endpoint" 
+                                placeholder="/api/endpoint"
+                                style="flex: 2;"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Query Parameters -->
+                    <div class="form-group">
+                        <label class="form-label">Query Parameters</label>
+                        <table class="params-table" id="paramsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 35%;">Key</th>
+                                    <th style="width: 35%;">Value</th>
+                                    <th style="width: 20%;">Enabled</th>
+                                    <th style="width: 10%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="paramsBody">
+                                <tr>
+                                    <td><input type="text" placeholder="key" class="param-key"></td>
+                                    <td><input type="text" placeholder="value" class="param-value"></td>
+                                    <td><input type="checkbox" class="param-enabled" checked></td>
+                                    <td><button onclick="removeParam(this)">✕</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn btn-secondary" onclick="addParam()" style="margin-top: 10px;">
+                            ➕ Add Parameter
+                        </button>
+                    </div>
+
+                    <!-- Headers -->
+                    <div class="form-group">
+                        <div class="headers-toggle">
+                            <button class="toggle-btn" onclick="toggleHeaders()">
+                                🔧 Headers (Optional)
+                            </button>
+                        </div>
+                        <div class="headers-content" id="headersContent">
+                            <table class="params-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40%;">Header</th>
+                                        <th style="width: 40%;">Value</th>
+                                        <th style="width: 20%;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="headersBody">
+                                    <tr>
+                                        <td><input type="text" placeholder="Content-Type" class="header-key"></td>
+                                        <td><input type="text" placeholder="application/json" class="header-value"></td>
+                                        <td><button onclick="removeHeader(this)">✕</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button class="btn btn-secondary" onclick="addHeader()" style="margin-top: 10px;">
+                                ➕ Add Header
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Request Body (for POST/PUT) -->
+                    <div class="form-group" id="bodySection" style="display: none;">
+                        <label class="form-label">Request Body (JSON)</label>
+                        <textarea 
+                            class="form-textarea" 
+                            id="requestBody" 
+                            placeholder='{\n  "key": "value"\n}'
+                        ></textarea>
+                    </div>
+
+                    <!-- Send Button -->
+                    <button class="btn btn-primary" id="sendBtn" onclick="sendRequest()">
+                        <span>🚀 Send Request</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel - Response -->
+            <div class="panel">
+                <div class="panel-header">📥 Response</div>
+                <div class="panel-body">
+                    <!-- Empty State -->
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No Response Yet</h3>
+                        <p>Send a request to see the response here</p>
+                    </div>
+
+                    <!-- Response Content -->
+                    <div id="responseContent" style="display: none;">
+                        <!-- Status -->
+                        <div class="response-status" id="responseStatus">
+                            <span id="statusCode">200</span>
+                            <span id="statusText">OK</span>
+                            <span class="response-time" id="responseTime">0ms</span>
+                        </div>
+
+                        <!-- Copy Button -->
+                        <button class="btn btn-secondary" onclick="copyResponse()" style="margin-bottom: 15px;">
+                            📋 Copy Response
+                        </button>
+
+                        <!-- Body -->
+                        <div class="response-body" id="responseBody">
+                            <pre></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMethod = 'GET';
+        let startTime = 0;
+
+        // Select HTTP method
+        function selectMethod(method) {
+            currentMethod = method;
+            
+            // Update button states
+            document.querySelectorAll('.method-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Show/hide body section for POST/PUT
+            const bodySection = document.getElementById('bodySection');
+            if (method === 'POST' || method === 'PUT') {
+                bodySection.style.display = 'block';
+            } else {
+                bodySection.style.display = 'none';
+            }
+        }
+
+        // Add parameter row
+        function addParam() {
+            const tbody = document.getElementById('paramsBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" placeholder="key" class="param-key"></td>
+                <td><input type="text" placeholder="value" class="param-value"></td>
+                <td><input type="checkbox" class="param-enabled" checked></td>
+                <td><button onclick="removeParam(this)">✕</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // Remove parameter row
+        function removeParam(btn) {
+            btn.closest('tr').remove();
+        }
+
+        // Toggle headers section
+        function toggleHeaders() {
+            const content = document.getElementById('headersContent');
+            content.classList.toggle('active');
+        }
+
+        // Add header row
+        function addHeader() {
+            const tbody = document.getElementById('headersBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" placeholder="Header" class="header-key"></td>
+                <td><input type="text" placeholder="Value" class="header-value"></td>
+                <td><button onclick="removeHeader(this)">✕</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        // Remove header row
+        function removeHeader(btn) {
+            btn.closest('tr').remove();
+        }
+
+        // Build query string from params
+        function buildQueryString() {
+            const params = [];
+            document.querySelectorAll('#paramsBody tr').forEach(row => {
+                const key = row.querySelector('.param-key').value.trim();
+                const value = row.querySelector('.param-value').value.trim();
+                const enabled = row.querySelector('.param-enabled').checked;
+                
+                if (key && value && enabled) {
+                    params.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
+                }
+            });
+            return params.length > 0 ? '?' + params.join('&') : '';
+        }
+
+        // Build headers object
+        function buildHeaders() {
+            const headers = {};
+            document.querySelectorAll('#headersBody tr').forEach(row => {
+                const key = row.querySelector('.header-key').value.trim();
+                const value = row.querySelector('.header-value').value.trim();
+                
+                if (key && value) {
+                    headers[key] = value;
+                }
+            });
+            return headers;
+        }
+
+        // Send request
+        async function sendRequest() {
+            const baseUrl = document.getElementById('baseUrl').value;
+            const endpoint = document.getElementById('endpoint').value;
+            const queryString = buildQueryString();
+            const fullUrl = baseUrl + endpoint + queryString;
+
+            // Validation
+            if (!endpoint) {
+                alert('Please enter an endpoint');
+                return;
+            }
+
+            // Show loading
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<div class="spinner"></div> <span>Sending...</span>';
+
+            // Hide empty state, show response
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('responseContent').style.display = 'block';
+
+            // Show pending status
+            const statusDiv = document.getElementById('responseStatus');
+            statusDiv.className = 'response-status pending';
+            statusDiv.innerHTML = '<span>⏳</span><span>Sending request...</span>';
+
+            // Build request options
+            const options = {
+                method: currentMethod,
+                headers: buildHeaders()
+            };
+
+            // Add body for POST/PUT
+            if (currentMethod === 'POST' || currentMethod === 'PUT') {
+                const body = document.getElementById('requestBody').value.trim();
+                if (body) {
+                    try {
+                        JSON.parse(body); // Validate JSON
+                        options.body = body;
+                        options.headers['Content-Type'] = 'application/json';
+                    } catch (e) {
+                        alert('Invalid JSON in request body');
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = '<span>🚀 Send Request</span>';
+                        return;
+                    }
+                }
+            }
+
+            try {
+                // Start timer
+                startTime = Date.now();
+
+                // Send request
+                const response = await fetch(fullUrl, options);
+                const responseTime = Date.now() - startTime;
+
+                // Get response body
+                const contentType = response.headers.get('content-type');
+                let responseData;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    responseData = await response.json();
+                } else {
+                    responseData = await response.text();
+                }
+
+                // Display response
+                displayResponse(response, responseData, responseTime);
+
+            } catch (error) {
+                // Display error
+                displayError(error);
+            } finally {
+                // Reset button
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span>🚀 Send Request</span>';
+            }
+        }
+
+        // Display response
+        function displayResponse(response, data, time) {
+            const statusDiv = document.getElementById('responseStatus');
+            const bodyDiv = document.getElementById('responseBody').querySelector('pre');
+
+            // Status
+            const statusClass = response.ok ? 'success' : 'error';
+            statusDiv.className = `response-status ${statusClass}`;
+            statusDiv.innerHTML = `
+                <span id="statusCode">${response.status}</span>
+                <span id="statusText">${response.statusText}</span>
+                <span class="response-time">${time}ms</span>
+            `;
+
+            // Body
+            if (typeof data === 'object') {
+                bodyDiv.innerHTML = syntaxHighlight(JSON.stringify(data, null, 2));
+            } else {
+                bodyDiv.textContent = data;
+            }
+        }
+
+        // Display error
+        function displayError(error) {
+            const statusDiv = document.getElementById('responseStatus');
+            const bodyDiv = document.getElementById('responseBody').querySelector('pre');
+
+            statusDiv.className = 'response-status error';
+            statusDiv.innerHTML = `
+                <span>❌</span>
+                <span>Request Failed</span>
+            `;
+
+            bodyDiv.textContent = `Error: ${error.message}`;
+        }
+
+        // Syntax highlighting for JSON
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        // Copy response
+        function copyResponse() {
+            const responseText = document.getElementById('responseBody').querySelector('pre').textContent;
+            navigator.clipboard.writeText(responseText);
+            alert('Response copied to clipboard!');
+        }
+
+        // Load example
+        function loadExample(endpoint, method) {
+            document.getElementById('endpoint').value = endpoint;
+            selectMethod(method);
+            
+            // Clear params
+            document.getElementById('paramsBody').innerHTML = `
+                <tr>
+                    <td><input type="text" placeholder="key" class="param-key"></td>
+                    <td><input type="text" placeholder="value" class="param-value"></td>
+                    <td><input type="checkbox" class="param-enabled" checked></td>
+                    <td><button onclick="removeParam(this)">✕</button></td>
+                </tr>
+            `;
+        }
+
+        // Update method button click handler
+        document.querySelectorAll('.method-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                selectMethod(this.textContent);
+            });
+        });
+    </script>
+</body>
+</html>
+  
